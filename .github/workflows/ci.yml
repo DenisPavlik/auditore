@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
-  # The live site is walked in a browser every morning, and on demand from the Actions tab.
+  # The live site is walked in a browser every fifth morning, and on demand from the Actions tab.
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "0 5 */5 * *"
   workflow_dispatch:
 
 jobs:

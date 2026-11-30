@@ -14,7 +14,18 @@ test("the demo sees the evening's timeline but cannot change a booking", async (
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByText("covers", { exact: true })).toBeVisible();
 
+  // The made-up guests book at random, so a service can stay empty (a quiet lunch, a closed Monday).
+  // Walk dinner, then lunch, day by day for a week, until somebody is in the book.
   const strip = page.locator("button[title]").first();
+  const florence = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" });
+  search: for (let ahead = 0; ahead < 7; ahead++) {
+    const day = florence.format(new Date(Date.now() + ahead * 86_400_000));
+    for (const service of ["cena", "pranzo"]) {
+      await page.goto(`/admin?d=${day}&s=${service}`);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      if (await strip.count()) break search;
+    }
+  }
   await strip.click();
   const card = page.locator("aside");
   await expect(card).toBeVisible();
